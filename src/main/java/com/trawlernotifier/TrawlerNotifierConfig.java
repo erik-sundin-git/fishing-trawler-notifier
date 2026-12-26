@@ -77,4 +77,39 @@ public interface TrawlerNotifierConfig extends Config
 	{
 		return Notification.ON;
 	}
+
+	@ConfigItem(
+		keyName = "showReturnTimer",
+		name = "Return timer",
+		description = "At the Port Khazard docks, show how long until the trawler is back, based on Murphy's announcements",
+		position = 7
+	)
+	default boolean showReturnTimer()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "notifyStartingSoon",
+		name = "Trip starting soon",
+		description = "At the Port Khazard docks, notify shortly before the trawler leaves",
+		position = 8
+	)
+	default Notification notifyStartingSoon()
+	{
+		return Notification.ON;
+	}
+
+	@Range(min = 1, max = 360)
+	@Units(Units.SECONDS)
+	@ConfigItem(
+		keyName = "startingSoonSeconds",
+		name = "Starting soon warning",
+		description = "How long before the trawler leaves to send the starting soon notification. Above 60 seconds this is an estimate",
+		position = 9
+	)
+	default int startingSoonSeconds()
+	{
+		return 30;
+	}
 }
