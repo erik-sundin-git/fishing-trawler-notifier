@@ -3,25 +3,30 @@ package com.trawlernotifier;
 import com.google.inject.Provides;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.GameState;
 import net.runelite.api.Player;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.Notifier;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
 	name = "Fishing Trawler Notifier",
-	description = "Notifies you when a Fishing Trawler minigame trip starts, is about to end, and is over",
-	tags = {"fishing", "trawler", "minigame", "notification", "angler", "port khazard"}
+	description = "Notifies you when a Fishing Trawler minigame trip starts, is about to end, and is over, and when the Kraken attacks or the net rips",
+	tags = {"fishing", "trawler", "minigame", "notification", "angler", "kraken", "port khazard"}
 )
 public class TrawlerNotifierPlugin extends Plugin
 {
@@ -29,6 +34,9 @@ public class TrawlerNotifierPlugin extends Plugin
 	static final int SHIP_REGION_NORMAL = 7499;
 	static final int SHIP_REGION_SINKING = 8011;
 	static final int TRIP_SECONDS = 314;
+	// Value of VarbitID.TRAWLER_NETINFO for which the game's overlay shows "Net: Ripped!"
+	static final int NET_RIPPED = 1;
+	static final String KRAKEN_MESSAGE = "The Kraken is attacking!";
 
 	@Inject
 	private Client client;
@@ -94,6 +102,32 @@ public class TrawlerNotifierPlugin extends Plugin
 			endingSoonSent = true;
 			notifier.notify(config.notifyEndingSoon(),
 				"The Fishing Trawler trip ends in about " + Math.max(secondsLeft, 0) + " seconds!");
+		}
+	}
+
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		// Only game messages count, so players typing the same text can't trigger it
+		if (event.getType() != ChatMessageType.GAMEMESSAGE && event.getType() != ChatMessageType.SPAM)
+		{
+			return;
+		}
+
+		if (Text.removeTags(event.getMessage()).contains(KRAKEN_MESSAGE) && isOnTrawler())
+		{
+			log.debug("Kraken attacking");
+			notifier.notify(config.notifyKraken(), "The Kraken is attacking the trawler!");
+		}
+	}
+
+	@Subscribe
+	public void onVarbitChanged(VarbitChanged event)
+	{
+		if (event.getVarbitId() == VarbitID.TRAWLER_NETINFO && event.getValue() == NET_RIPPED && isOnTrawler())
+		{
+			log.debug("Trawler net ripped");
+			notifier.notify(config.notifyNetRipped(), "The trawler net has ripped!");
 		}
 	}
 

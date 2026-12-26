@@ -55,4 +55,26 @@ public interface TrawlerNotifierConfig extends Config
 	{
 		return Notification.ON;
 	}
+
+	@ConfigItem(
+		keyName = "notifyKraken",
+		name = "Kraken attacking",
+		description = "Notify when the Kraken attacks the trawler",
+		position = 5
+	)
+	default Notification notifyKraken()
+	{
+		return Notification.ON;
+	}
+
+	@ConfigItem(
+		keyName = "notifyNetRipped",
+		name = "Net ripped",
+		description = "Notify when the trawler net rips and needs repairing",
+		position = 6
+	)
+	default Notification notifyNetRipped()
+	{
+		return Notification.ON;
+	}
 }
